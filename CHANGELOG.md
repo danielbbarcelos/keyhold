@@ -10,7 +10,8 @@ Renewing an expired AWS login from the vault that found out.
   found out (the automatic sync, opening a record, a reveal or a copy), the AWS vault on screen shows
   one notice above the tree and the record, and the button opens the same renewal as Contas AWS. The
   list on screen stays while it is read again after renewing, and the automatic sync waits until
-  then instead of failing every few minutes. Another AWS vault's expired login does not show here.
+  then instead of failing every few minutes, which the tree's foot says in one line. Another AWS
+  vault's expired login does not show here.
 
 ## 1.2.0
 

@@ -579,18 +579,26 @@ function SyncLine({ sync }: { sync: SyncState & { minutes: number; onRenew: () =
   }, [])
   const ago = sync.at ? when(new Date(sync.at).toISOString()) : ''
 
+  // An expired login has its own notice at the top of the vault, with the button: here it is only
+  // the reason the list stopped moving.
+  if (sync.failed?.code === 'session_expired') {
+    return (
+      <span className="flex items-center gap-1.5 text-amber">
+        <CloudOff className="size-3.5 shrink-0" />
+        <span className="truncate">
+          {ago ? t('Sincronização parada até renovar o login. Lista de {when}.', { when: ago }) : t('Sincronização parada até renovar o login.')}
+        </span>
+      </span>
+    )
+  }
+
   if (sync.failed) {
     return (
       <span className="flex items-start gap-1.5 text-amber">
         <CloudOff className="mt-px size-3.5 shrink-0" />
         <span>
-          {t('Não foi possível sincronizar: {reason}.', { reason: sync.failed.message })}{' '}
+          {t('Não foi possível sincronizar: {reason}', { reason: sync.failed.message.replace(/\.$/, '') })}.{' '}
           {ago && t('Mostrando a lista de {when}.', { when: ago })}{' '}
-          {sync.failed.code === 'session_expired' && (
-            <button type="button" onClick={sync.onRenew} className="font-medium underline-offset-2 hover:underline">
-              {t('Renovar')}
-            </button>
-          )}
         </span>
       </span>
     )
