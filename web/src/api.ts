@@ -310,6 +310,9 @@ export class SlowError extends ApiError {
 /** How long a reveal or a copy waits: in an AWS vault each one is a fresh read and a trail event. */
 export const SECRET_TIMEOUT_MS = 10_000
 
+/** Fired on `window` whenever an AWS request answers that the login expired; `detail` is the path. */
+export const AWS_EXPIRED = 'keyhold:aws-expired'
+
 async function call<T>(method: string, path: string, body?: unknown, timeoutMs?: number): Promise<T> {
   const abort = timeoutMs ? new AbortController() : null
   const timer = abort ? window.setTimeout(() => abort.abort(), timeoutMs) : 0
@@ -343,6 +346,10 @@ async function call<T>(method: string, path: string, body?: unknown, timeoutMs?:
     if (response.status === 401 && payload.session === 'invalid') {
       disown()
     }
+
+    // Whatever asked, an expired AWS login is one fact about the page: the vault in front of the
+    // person offers the renewal, rather than each button that failed toasting on its own.
+    if (payload.aws === 'session_expired') window.dispatchEvent(new CustomEvent(AWS_EXPIRED, { detail: path }))
 
     throw new ApiError(response.status, payload.error ?? `${path} answered ${response.status}`, payload.aws)
   }

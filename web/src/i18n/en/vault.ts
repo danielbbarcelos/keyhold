@@ -566,4 +566,9 @@ export const VAULT: Record<string, string> = {
   'já existe': 'already exists',
   // A reveal or a copy that took too long.
   'A conexão está lenta': 'The connection is slow',
+  // 1.2.1: renewing an expired AWS login from the vault
+  'O login da AWS expirou.': 'The AWS login expired.',
+  'A lista na tela é a última lida. Abrir, revelar, copiar e salvar voltam a funcionar depois de renovar.':
+    'The list on screen is the last one read. Opening, revealing, copying and saving work again after renewing.',
+  'Renovar login': 'Renew login',
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.1
+
+Renewing an expired AWS login from the vault that found out.
+
+### Changed
+
+- **An expired AWS login says so at the top of the vault, with "Renovar login".** Whatever request
+  found out (the automatic sync, opening a record, a reveal or a copy), the AWS vault on screen shows
+  one notice above the tree and the record, and the button opens the same renewal as Contas AWS. The
+  list on screen stays while it is read again after renewing, and the automatic sync waits until
+  then instead of failing every few minutes. Another AWS vault's expired login does not show here.
+
 ## 1.2.0
 
 A Cofres tab and a carousel on Início, the agent's policy per vault, AWS vaults that open at once

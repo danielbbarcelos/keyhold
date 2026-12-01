@@ -13,6 +13,9 @@ import {
   Star,
   Trash2,
   Vault,
+  CloudOff,
+  Loader2,
+  RefreshCw,
 } from 'lucide-react'
 
 import {
@@ -30,6 +33,7 @@ import { locale, t } from '@/i18n'
 
 import {
   api,
+  AWS_EXPIRED,
   ApiError,
   type FolderNode,
   type OpenRecord,
@@ -209,9 +213,25 @@ export function VaultPage({
   // the AWS page come up here, and the vault reloads (skeletons first) once AWS says yes.
   const { renew, busy: renewing, dialog: renewDialog } = useAwsRenew(() => {
     setUnavailable(null)
-    setLoaded(false)
+    setExpired(false)
+    // A listing on screen stays while it is read again; only an empty page goes to skeletons.
+    if (!showingRef.current) setLoaded(false)
     void refreshRef.current()
   })
+
+  // The AWS login expired, whatever request found out (the sync, opening a record, a reveal): the
+  // page says so once, at the top, with the way to renew it, and stops syncing until it is renewed.
+  const [expired, setExpired] = useState(false)
+  useEffect(() => {
+    if (!aws) return
+    // Only this vault's requests: the search reads every vault, and another AWS vault's login is
+    // not this one's. An AWS record's id carries its vault's id, so the path names it either way.
+    const found = (event: Event) => {
+      if (String((event as CustomEvent).detail ?? '').includes(vault.id)) setExpired(true)
+    }
+    window.addEventListener(AWS_EXPIRED, found)
+    return () => window.removeEventListener(AWS_EXPIRED, found)
+  }, [aws, vault.id])
   const refreshRef = useRef<() => Promise<void>>(async () => undefined)
 
   async function renewHere() {
@@ -236,7 +256,10 @@ export function VaultPage({
     try {
       const [tree, list, bin] = await Promise.all([api.folders(vault.id), api.records(vault.id), api.trash(vault.id)])
       showingRef.current = true
-      if (aws) setSync({ syncing: false, at: Date.now(), failed: null, cached: false })
+      if (aws) {
+        setSync({ syncing: false, at: Date.now(), failed: null, cached: false })
+        setExpired(false)
+      }
 
       setFolders(tree.folders)
       setRecords(list.records.filter((record) => !record.archived))
@@ -347,10 +370,12 @@ export function VaultPage({
   // An AWS vault is shared with whoever else IAM lets in: read it again when the window comes
   // back, and at the interval set in Ajustes while it is in front of somebody.
   const syncMinutes = status.aws_sync_minutes ?? 5
+  const expiredRef = useRef(false)
+  expiredRef.current = expired
   useEffect(() => {
     if (!aws) return
 
-    const again = () => document.visibilityState === 'visible' && void refresh()
+    const again = () => document.visibilityState === 'visible' && !expiredRef.current && void refresh()
     const timer = syncMinutes > 0 ? window.setInterval(again, syncMinutes * 60_000) : 0
     window.addEventListener('focus', again)
 
@@ -1120,6 +1145,23 @@ export function VaultPage({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {bar}
+      {aws && expired && !unavailable && (
+        <div className="kh-wide px-6 pt-5">
+          <div role="alert" className="flex items-center gap-3 rounded-[12px] border border-amber/40 bg-amber-soft px-4 py-2.5 text-sm">
+            <CloudOff className="size-4 shrink-0 text-amber" />
+            <span className="min-w-0 flex-1">
+              <b className="font-semibold">{t('O login da AWS expirou.')}</b>{' '}
+              <span className="text-muted-foreground">
+                {t('A lista na tela é a última lida. Abrir, revelar, copiar e salvar voltam a funcionar depois de renovar.')}
+              </span>
+            </span>
+            <Button size="sm" disabled={renewing} onClick={() => void renewHere()}>
+              {renewing ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+              {t('Renovar login')}
+            </Button>
+          </div>
+        </div>
+      )}
       <div className="kh-wide grid min-h-0 flex-1 grid-cols-[var(--kh-tree,300px)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] gap-5 px-6 pt-6">
         <div className="relative grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
         {loaded && unavailable ? (
