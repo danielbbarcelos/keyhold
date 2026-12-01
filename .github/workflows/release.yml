@@ -168,6 +168,49 @@ jobs:
           if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Keyhold.lnk'))) { throw 'no Start menu entry' }
           if (-not (Test-Path 'HKCU:\Software\Classes\keyhold\shell\open\command')) { throw 'keyhold:// not registered' }
           & "$app\keyhold.exe" --version
+      # The Microsoft Store package, which the Store signs when it publishes. The identity is the one
+      # Partner Center gives the app (repository variables MSIX_*); without them it is a test build.
+      # It is uploaded to Partner Center by hand, so it is an artifact of the run, not a download of
+      # the release: an unsigned MSIX does not install outside the Store.
+      - name: MSIX for the Microsoft Store
+        shell: pwsh
+        env:
+          MSIX_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          $identity = @{}
+          if ($env:MSIX_NAME) {
+            $identity = @{ Name = $env:MSIX_NAME; Publisher = $env:MSIX_PUBLISHER; PublisherDisplayName = $env:MSIX_PUBLISHER_DISPLAY_NAME }
+          }
+          packaging\windows\msix\make-msix.ps1 -Version $version -Out store\Keyhold.msix @identity
+      - name: Install a test MSIX, and reach keyhold through its alias
+        shell: pwsh
+        run: |
+          # Same programs and manifest, under a throwaway identity and certificate this machine trusts.
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          $cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=Keyhold Test' -KeyUsage DigitalSignature `
+            -CertStoreLocation Cert:\CurrentUser\My `
+            -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+          $password = [Guid]::NewGuid().ToString()
+          Export-PfxCertificate -Cert $cert -FilePath test.pfx -Password (ConvertTo-SecureString $password -AsPlainText -Force) | Out-Null
+          Export-Certificate -Cert $cert -FilePath test.cer | Out-Null
+          Import-Certificate -FilePath test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          packaging\windows\msix\make-msix.ps1 -Version $version -Out test\Keyhold.msix -Pfx test.pfx -PfxPassword $password
+
+          Add-AppxPackage -Path test\Keyhold.msix
+          $package = Get-AppxPackage -Name 'Keyhold.Test'
+          if (-not $package) { throw 'the MSIX did not install' }
+          "installed $($package.PackageFullName)"
+          $alias = "$env:LOCALAPPDATA\Microsoft\WindowsApps\keyhold.exe"
+          if (-not (Test-Path $alias)) { throw 'no keyhold alias' }
+          & $alias --version
+          if ($LASTEXITCODE -ne 0) { throw 'keyhold did not run through its alias' }
+          Remove-AppxPackage -Package $package.PackageFullName
+          Remove-Item test.pfx, test.cer
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: store-msix, path: store/Keyhold.msix }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: windows, path: KeyholdSetup.exe }
 
@@ -182,7 +225,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        # linux, macos and windows; the unsigned-* handed to SignPath are not downloads.
+        # linux, macos and windows; the unsigned-* handed to SignPath and the store-msix are not downloads.
         with: { path: out, pattern: '[lmw]*', merge-multiple: true }
       # A signed statement that these exact files came out of this workflow at this commit:
       #   gh attestation verify KeyholdSetup.exe --repo danielbbarcelos/keyhold

@@ -32,6 +32,7 @@ pub mod identity;
 pub mod instance;
 pub mod lock;
 pub mod mcp;
+pub mod package;
 pub mod paths;
 pub mod procinfo;
 pub mod records;

@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.3.0 (unreleased)
+
+### Added
+
+- **A package for the Microsoft Store.** Each release also builds `Keyhold.msix` (an artifact of the
+  run, uploaded to Partner Center by hand; the Store signs it, so whoever installs from there sees no
+  SmartScreen warning). It keeps the vault in the same `%LOCALAPPDATA%\Keyhold` as the installer,
+  opens `keyhold://` links, and puts `keyhold` on the PATH through an execution alias. The build
+  installs a test copy and runs `keyhold` through that alias. See
+  `packaging/windows/msix/README.md`.
+
+### Changed
+
+- **Installed from the Store, the agent's command names `keyhold`.** Ajustes → Agente showed the
+  path of the running program in `claude mcp add`; inside the Store's package that folder changes
+  with every update and cannot be run from outside, so there it is the alias.
+
 ## 1.2.1
 
 Renewing an expired AWS login from the vault that found out.

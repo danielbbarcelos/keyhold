@@ -755,12 +755,9 @@ async fn agent_status(State(state): State<Arc<AppState>>) -> Answer {
             .lock
             .with_key(|key| crate::grants::count(&store, key))
             .unwrap_or(0),
-        "command": format!(
-            "claude mcp add keyhold --scope user -- {} mcp",
-            std::env::current_exe()
-                .map(|path| path.to_string_lossy().into_owned())
-                .unwrap_or_else(|_| "keyhold".into())
-        ),
+        // The alias when installed from the Store: the package's own folder changes with every
+        // update and cannot be run from outside it.
+        "command": format!("claude mcp add keyhold --scope user -- {} mcp", crate::package::program()),
     })))
 }
 

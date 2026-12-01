@@ -2,9 +2,12 @@
 
 ## Status
 
-The downloads are not signed yet. The release workflow is ready to sign the Windows programs
-through [SignPath.io](https://about.signpath.io) once a certificate is in place; until then, check
-a download with its SHA-256 sum and build attestation (below).
+The downloads on GitHub are not signed. On Windows, Keyhold is headed for the Microsoft Store,
+which signs the package it publishes (see
+[`packaging/windows/msix/`](../packaging/windows/msix/README.md)); until it is there, and for the
+GitHub downloads, check a download with its SHA-256 sum and build attestation (below). The release
+workflow can also sign the Windows programs through [SignPath.io](https://about.signpath.io), and
+stays off until a certificate is in place.
 
 ## Policy
 
