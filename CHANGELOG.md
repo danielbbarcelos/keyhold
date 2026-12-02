@@ -1,8 +1,14 @@
 # Changelog
 
-## 1.3.0 (unreleased)
+## 1.3.0
+
+Keyhold on the Microsoft Store and a notarized macOS app, files of a record in a clearer card, and a
+copy that clears only what it copied.
 
 ### Added
+
+- **A privacy policy.** `PRIVACY.md` says what Keyhold keeps, where, and that it collects nothing;
+  the Microsoft Store listing links to it.
 
 - **A package for the Microsoft Store.** Each release also builds `Keyhold.msix` (an artifact of the
   run, uploaded to Partner Center by hand; the Store signs it, so whoever installs from there sees no
