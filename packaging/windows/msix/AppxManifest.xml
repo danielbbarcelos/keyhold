@@ -19,7 +19,8 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>Keyhold</DisplayName>
+    <!-- The name reserved in Partner Center: the Store takes only an exact match. -->
+    <DisplayName>Keyhold Vault</DisplayName>
     <PublisherDisplayName>@PUBLISHER_DISPLAY_NAME@</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <!-- The vault stays in the real %LOCALAPPDATA%\Keyhold: the same file the installer from GitHub
@@ -47,7 +48,7 @@
       EntryPoint="Windows.FullTrustApplication"
       desktop4:SupportsMultipleInstances="true">
       <uap:VisualElements
-        DisplayName="Keyhold"
+        DisplayName="Keyhold Vault"
         Description="A strictly local password vault. Nothing leaves the machine."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
