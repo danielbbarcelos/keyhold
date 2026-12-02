@@ -1,8 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Loader2, Paperclip, Trash2 } from 'lucide-react'
+import { Download, File, FileArchive, FileImage, FileKey, FileText, Loader2, Paperclip, Trash2 } from 'lucide-react'
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { t } from '@/i18n'
+import { Tip } from '@/components/ui/tip'
+import { locale, t } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { api, ApiError, type AttachmentInfo } from '../api'
@@ -22,6 +33,8 @@ export function Attachments({ recordId }: { recordId: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [over, setOver] = useState(false)
+  // A deleted file is gone for good (there is no trash for attachments), so deleting asks first.
+  const [deleting, setDeleting] = useState<AttachmentInfo | null>(null)
   const picker = useRef<HTMLInputElement>(null)
 
   function upload(file: File) {
@@ -71,49 +84,94 @@ export function Attachments({ recordId }: { recordId: string }) {
       </h3>
 
       {files && files.length > 0 && (
-        <ul className="space-y-1 text-sm">
-          {files.map((file) => (
-            <li key={file.id} className="flex items-center gap-1">
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">{file.name}</span>
-                <span className="block text-xs text-muted-foreground">{size(file.size)}</span>
-              </span>
+        <ul className="divide-y rounded-xl border">
+          {files.map((file) => {
+            const Icon = iconOf(file)
 
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={t('Baixar {name}', { name: file.name })}
-                onClick={() =>
-                  void attempt(async () => {
-                    const opened = await api.openAttachment(file.id)
-                    const bytes = fromBase64url(opened.data)
-                    const blob = new Blob([bytes], { type: opened.mime })
-                    const href = URL.createObjectURL(blob)
-                    const link = document.createElement('a')
+            return (
+              <li key={file.id} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-hover">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                  <Icon className="size-4" />
+                </span>
 
-                    link.href = href
-                    link.download = opened.name
-                    link.click()
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{file.name}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {size(file.size)}
+                    {added(file.created_at) && ` · ${t('adicionado em {date}', { date: added(file.created_at) })}`}
+                  </span>
+                </span>
 
-                    URL.revokeObjectURL(href)
-                  })
-                }
-              >
-                <Download />
-              </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={busy}
+                  aria-label={t('Baixar {name}', { name: file.name })}
+                  onClick={() =>
+                    void attempt(async () => {
+                      const opened = await api.openAttachment(file.id)
+                      const bytes = fromBase64url(opened.data)
+                      const blob = new Blob([bytes], { type: opened.mime })
+                      const href = URL.createObjectURL(blob)
+                      const link = document.createElement('a')
 
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={t('Excluir {name}', { name: file.name })}
-                onClick={() => void attempt(() => api.deleteAttachment(file.id).then(() => {}))}
-              >
-                <Trash2 />
-              </Button>
-            </li>
-          ))}
+                      link.href = href
+                      link.download = opened.name
+                      link.click()
+
+                      URL.revokeObjectURL(href)
+                    })
+                  }
+                >
+                  <Download />
+                  {t('Baixar')}
+                </Button>
+
+                <Tip label={t('Excluir')}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    disabled={busy}
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    aria-label={t('Excluir {name}', { name: file.name })}
+                    onClick={() => setDeleting(file)}
+                  >
+                    <Trash2 />
+                  </Button>
+                </Tip>
+              </li>
+            )
+          })}
         </ul>
       )}
+
+      <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('Excluir arquivo')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              <strong>{deleting?.name}</strong>{' '}
+              {t('será excluído deste registro permanentemente. Arquivos não vão para a lixeira, e esta ação não pode ser desfeita.')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('Cancelar')}</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => {
+                const file = deleting
+
+                setDeleting(null)
+
+                if (file) void attempt(() => api.deleteAttachment(file.id).then(() => {}))
+              }}
+            >
+              {t('Excluir arquivo')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <input
         ref={picker}
@@ -167,6 +225,27 @@ export function Attachments({ recordId }: { recordId: string }) {
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   )
+}
+
+/** A face for the file: keys and certificates, images, archives, text, anything else. */
+function iconOf(file: AttachmentInfo) {
+  const name = file.name.toLowerCase()
+
+  if (/\.(p8|p12|pfx|pem|key|cer|crt|der|csr|jks|keystore|mobileprovision|ppk|pub|asc|gpg|kdbx)$/.test(name)) return FileKey
+  if (file.mime.startsWith('image/')) return FileImage
+  if (/\.(zip|tar|gz|tgz|7z|rar|bz2|xz)$/.test(name)) return FileArchive
+  if (file.mime.startsWith('text/') || /\.(txt|md|json|ya?ml|env|csv|conf|ini|xml)$/.test(name)) return FileText
+
+  return File
+}
+
+/** The day the file was added, in the interface's language. */
+function added(at: string): string {
+  const date = new Date(at)
+
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleDateString(locale(), { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 function size(bytes: number): string {

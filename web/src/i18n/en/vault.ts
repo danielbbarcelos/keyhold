@@ -31,6 +31,11 @@ export const VAULT: Record<string, string> = {
   // Attachments
   Arquivos: 'Files',
   'Baixar {name}': 'Download {name}',
+  'Baixar': 'Download',
+  'adicionado em {date}': 'added on {date}',
+  'Excluir arquivo': 'Delete file',
+  'será excluído deste registro permanentemente. Arquivos não vão para a lixeira, e esta ação não pode ser desfeita.':
+    'will be deleted from this record permanently. Files do not go to the trash, and this cannot be undone.',
   'Anexar arquivo': 'Attach file',
   'Até {mb} MB. O nome e o tipo são cifrados junto com o conteúdo.': 'Up to {mb} MB. The name and type are encrypted along with the content.',
   // MoveToVaultDialog

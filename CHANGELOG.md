@@ -17,6 +17,11 @@
 
 ### Changed
 
+- **The files of a record are easier to tell apart and harder to lose.** Ajustes-style card with a
+  divider and hover per file, an icon for the kind of file (keys and certificates get their own),
+  the day it was added, a labelled "Baixar" button and the trash apart. Deleting asks first, and
+  says it is for good: an attachment does not go to the trash.
+
 - **Installed from the Store, the agent's command names `keyhold`.** Ajustes → Agente showed the
   path of the running program in `claude mcp add`; inside the Store's package that folder changes
   with every update and cannot be run from outside, so there it is the alias.
