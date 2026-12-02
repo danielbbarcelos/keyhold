@@ -12,9 +12,10 @@ sees no SmartScreen warning. This folder is the Store package.
 
 ## What the manifest does
 
-- **Two applications.** `keyhold-launch.exe` is the Start menu entry and opens `keyhold://` links,
-  as with the installer. `keyhold.exe` has no tile and is reached through the execution alias
-  `keyhold`, which Windows puts in `%LOCALAPPDATA%\Microsoft\WindowsApps` (already on the PATH). The
+- **One application, two programs.** `keyhold-launch.exe` is the Start menu entry and opens
+  `keyhold://` links, as with the installer. `keyhold.exe` is reached through the execution alias
+  `keyhold`, an extension of that same application (the Store rejects an application with no Start
+  menu entry), which Windows puts in `%LOCALAPPDATA%\Microsoft\WindowsApps` (already on the PATH). The
   package's own folder (`C:\Program Files\WindowsApps\<package_version>\`) changes with every update
   and cannot be run from outside, which is why `src/package.rs` makes the agent's
   `claude mcp add` command name the alias when Keyhold runs packaged.

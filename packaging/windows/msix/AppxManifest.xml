@@ -59,25 +59,10 @@
             <uap:DisplayName>Keyhold</uap:DisplayName>
           </uap:Protocol>
         </uap:Extension>
-      </Extensions>
-    </Application>
-
-    <!-- The command line and the agent's MCP server. Other programs reach it through the `keyhold`
-         alias, never by its path inside the package, which changes with every update. -->
-    <Application
-      Id="KeyholdCommand"
-      Executable="keyhold.exe"
-      EntryPoint="Windows.FullTrustApplication"
-      desktop4:Subsystem="console"
-      desktop4:SupportsMultipleInstances="true">
-      <uap:VisualElements
-        DisplayName="Keyhold (command line)"
-        Description="The keyhold command, and the MCP server a coding assistant starts."
-        BackgroundColor="transparent"
-        Square150x150Logo="Assets\Square150x150Logo.png"
-        Square44x44Logo="Assets\Square44x44Logo.png"
-        AppListEntry="none" />
-      <Extensions>
+        <!-- The command line and the agent's MCP server: keyhold.exe, reached through the `keyhold`
+             alias, never by its path inside the package, which changes with every update. It is an
+             extension of this application rather than an application of its own, because the Store
+             does not accept an application without a Start menu entry. -->
         <uap5:Extension Category="windows.appExecutionAlias" Executable="keyhold.exe" EntryPoint="Windows.FullTrustApplication">
           <uap5:AppExecutionAlias desktop4:Subsystem="console">
             <uap5:ExecutionAlias Alias="keyhold.exe" />

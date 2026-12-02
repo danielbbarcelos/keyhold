@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.1 (unreleased)
+
+### Fixed
+
+- **The Microsoft Store accepts the package.** Partner Center refused 1.3.0's MSIX because
+  `keyhold.exe` was an application of its own with no Start menu entry, which the Store takes for a
+  background app. The `keyhold` alias is now an extension of the one application the Start menu
+  opens, and still runs `keyhold.exe`.
+
 ## 1.3.0
 
 Keyhold on the Microsoft Store and a notarized macOS app, files of a record in a clearer card, and a
