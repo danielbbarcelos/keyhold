@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.3.1 (unreleased)
+## 1.3.1
+
+The Microsoft Store package, accepted by Partner Center.
 
 ### Fixed
 
