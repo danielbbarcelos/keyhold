@@ -45,7 +45,9 @@ jobs:
         with: { name: linux, path: keyhold-linux-x64.tar.gz }
 
   macos:
-    runs-on: macos-latest
+    # Intel: the arm64 (macos-latest) pool ran out twice in December 2026 and the job was cancelled
+    # unacquired. The build cross-compiles both architectures into one universal binary anyway.
+    runs-on: macos-15-intel
     # Signed with the Developer ID of DBMV Tecnologia and notarized by Apple, so Gatekeeper opens it
     # without a warning. A repository without the MACOS_* and NOTARY_* secrets (a fork) builds it
     # signed ad hoc, as before. The certificate and the API key: docs/CODE_SIGNING.md.

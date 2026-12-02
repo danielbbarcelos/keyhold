@@ -10,6 +10,9 @@ The Microsoft Store package, accepted by Partner Center.
   `keyhold.exe` was an application of its own with no Start menu entry, which the Store takes for a
   background app. The `keyhold` alias is now an extension of the one application the Start menu
   opens, and still runs `keyhold.exe`.
+- **The macOS build gets a machine.** The release's macOS job ran on GitHub's arm64 runners, which
+  twice found none free and cancelled the job, so the release never published. It now runs on an
+  Intel runner; the app is still one universal binary for Apple Silicon and Intel.
 
 ## 1.3.0
 
