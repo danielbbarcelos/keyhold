@@ -2,27 +2,31 @@
  * Handing a secret to the clipboard, and taking it back.
  *
  * A copy is the one moment keyhold puts a plaintext secret somewhere it does not control, so it
- * leaves it there for a deadline and then overwrites it. Three things make that harder than a
- * `setTimeout`, and all three belong here rather than in whichever component asked:
+ * leaves it there for a deadline and then takes it back. Taking it back is the delicate part:
  *
- *  - **The window is usually not focused when the timer fires.** Copying a password is what you do
- *    right before switching to whatever you are pasting into, and browsers refuse a clipboard write
- *    from a document that is not focused. Swallowing that refusal — which is what a bare `catch`
- *    does — leaves the secret on the clipboard forever, in exactly the case that happens every
- *    time. So the write waits for focus to come back instead of giving up.
- *  - **The secret may already be gone.** If you copied something of your own in the meantime,
- *    overwriting would wipe *your* clipboard, not ours. A copy made inside this page is observed,
- *    and cancels the pending clear.
+ *  - **Only what is still ours.** By the deadline the person has often copied something else, in
+ *    this page or in another program. Overwriting that would wipe *their* clipboard. So nothing is
+ *    overwritten blind: the binary reads the system clipboard, compares it with a SHA-256 of what we
+ *    copied, and clears it only when they match. Only the fingerprint is kept until then.
+ *  - **The window is usually not focused when the timer fires.** Browsers refuse clipboard access
+ *    from a document that is not focused, which is why the check runs in the binary rather than
+ *    here. When the binary cannot read the clipboard (no tool for it, or the page is served to
+ *    another machine), the page falls back to reading it itself when it has focus, and still only
+ *    clears a match. If neither can read it, it is left alone.
  *  - **The hand-off outlives whoever started it.** The row holding the copy button is often gone
  *    before the timer fires, so this lives at module scope — one hand-off at a time for the whole
- *    page, because there is only one clipboard.
+ *    page, because there is only one clipboard. A copy made inside this page cancels it.
  *
  * It is still best effort, and the interface says so rather than promising more: the operating
  * system may keep a clipboard history that no page can reach.
  */
 
+import { api } from './api'
+
 interface Handoff {
   timer: number
+  /** SHA-256 of what was copied, once it is known; never the value itself. */
+  copied: Promise<string | null>
   onCleared: () => void
   release: () => void
 }
@@ -40,35 +44,50 @@ function settle(handoff: Handoff | null): void {
   handoff.onCleared()
 }
 
-/**
- * Overwrite the clipboard, waiting for focus if the window does not have it.
- *
- * An empty string is what we mean; some browsers refuse it, so a single space is the fallback — a
- * space is not the secret, which is the whole requirement.
- */
-async function overwrite(): Promise<void> {
-  const write = async () => {
-    try {
-      await navigator.clipboard.writeText('')
-    } catch {
-      await navigator.clipboard.writeText(' ')
-    }
-  }
+/** The text as the clipboard tools hand it back: line endings and a trailing newline evened out. */
+function even(text: string): string {
+  return text.replace(/\r\n/g, '\n').replace(/\n+$/, '')
+}
 
-  if (document.hasFocus()) {
-    await write()
+/** SHA-256 in hex, matching `clipboard::fingerprint` in the binary. */
+async function fingerprint(text: string): Promise<string | null> {
+  if (!crypto?.subtle) return null
 
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(even(text)))
+
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+/** The page's own check, when the binary cannot read the clipboard: needs focus and permission. */
+async function clearHereIfStill(copied: string): Promise<void> {
+  if (!document.hasFocus()) return
+
+  let now: string
+  try {
+    now = await navigator.clipboard.readText()
+  } catch {
+    // Not allowed to read it, so not allowed to assume it is still ours.
     return
   }
 
-  await new Promise<void>((resolve) => {
-    const onFocus = () => {
-      window.removeEventListener('focus', onFocus)
-      void write().then(resolve)
-    }
+  if ((await fingerprint(now)) !== copied) return
 
-    window.addEventListener('focus', onFocus)
-  })
+  try {
+    await navigator.clipboard.writeText('')
+  } catch {
+    await navigator.clipboard.writeText(' ').catch(() => undefined)
+  }
+}
+
+/** Take the copy back if, and only if, it is still what the clipboard holds. */
+async function clearIfStill(copied: string | null): Promise<void> {
+  if (!copied) return
+
+  const answer = await api.clearClipboard(copied).catch(() => null)
+
+  if (answer && (answer.result === 'cleared' || answer.result === 'changed')) return
+
+  await clearHereIfStill(copied)
 }
 
 /**
@@ -90,6 +109,10 @@ export async function copyForSeconds(
 ): Promise<void> {
   settle(current)
 
+  const copied = Promise.resolve(value)
+    .then(fingerprint)
+    .catch(() => null)
+
   if (typeof value === 'string') {
     await navigator.clipboard.writeText(value)
   } else if (typeof ClipboardItem !== 'undefined' && navigator.clipboard.write) {
@@ -103,8 +126,9 @@ export async function copyForSeconds(
 
   const handoff: Handoff = {
     timer: window.setTimeout(() => {
-      void overwrite().then(() => settle(handoff))
+      void copied.then(clearIfStill).finally(() => settle(handoff))
     }, seconds * 1000),
+    copied,
     onCleared,
     release: () => {
       window.clearTimeout(handoff.timer)
@@ -118,9 +142,11 @@ export async function copyForSeconds(
   current = handoff
 }
 
-/** Give the clipboard back now — used when the vault locks. */
+/** Take the copy back now, if it is still there — used when the vault locks. */
 export function clearNow(): void {
-  if (current) {
-    void overwrite().then(() => settle(current))
+  const handoff = current
+
+  if (handoff) {
+    void handoff.copied.then(clearIfStill).finally(() => settle(handoff))
   }
 }

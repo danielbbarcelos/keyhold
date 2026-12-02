@@ -125,6 +125,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/agent/grants", delete(revoke_agent_grants))
         .route("/agent/grants/:id", delete(revoke_agent_grant))
         .route("/agent/reveal", put(set_agent_may_reveal))
+        .route("/clipboard/clear", post(clear_clipboard))
         .route("/instances", get(instances))
         .route("/instances/:pid/close", post(close_instance))
         .route("/protection", put(change_protection))
@@ -759,6 +760,41 @@ async fn agent_status(State(state): State<Arc<AppState>>) -> Answer {
         // update and cannot be run from outside it.
         "command": format!("claude mcp add keyhold --scope user -- {} mcp", crate::package::program()),
     })))
+}
+
+#[derive(Deserialize)]
+struct ClipboardClear {
+    /// SHA-256, in hex, of the text the page copied (see `clipboard::fingerprint`).
+    fingerprint: String,
+}
+
+/// Clear the clipboard for the page, but only if it still holds what the page put there.
+///
+/// The page cannot do this well on its own: a browser only writes to the clipboard from a focused
+/// window, and only reads it with a permission prompt. Waiting for focus to come back meant clearing
+/// *after* the person had copied something in another program. Here the binary reads the system
+/// clipboard, compares fingerprints and leaves anything else alone; the page never sees what is
+/// there. `unavailable` tells the page to fall back to what the browser allows.
+async fn clear_clipboard(Json(body): Json<ClipboardClear>) -> Answer {
+    if !crate::clipboard::available() {
+        return Ok(Json(json!({ "result": "unavailable" })));
+    }
+
+    let mut copied = [0u8; 32];
+    let hex = body.fingerprint.as_bytes();
+
+    if hex.len() != 64 {
+        return Err(bad_request("fingerprint"));
+    }
+
+    for (index, pair) in hex.chunks(2).enumerate() {
+        let text = std::str::from_utf8(pair).map_err(bad_request)?;
+        copied[index] = u8::from_str_radix(text, 16).map_err(bad_request)?;
+    }
+
+    let result = crate::clipboard::clear_if_still(copied).await;
+
+    Ok(Json(json!({ "result": result.as_str() })))
 }
 
 #[derive(Deserialize)]

@@ -21,6 +21,15 @@
   path of the running program in `claude mcp add`; inside the Store's package that folder changes
   with every update and cannot be run from outside, so there it is the alias.
 
+### Fixed
+
+- **An expired copy only clears what it copied.** When the 45 seconds of a copied secret ran out,
+  Keyhold overwrote the clipboard whatever was on it, and the page waited for its window to get
+  focus back to do so: whatever had been copied in another program in the meantime was wiped, often
+  right when coming back to Keyhold to paste it. Now the binary reads the clipboard, compares it
+  with a SHA-256 of what was copied, and clears it only if they match, for the page and for
+  `keyhold_copy` alike. When it cannot read the clipboard, it leaves it alone.
+
 ## 1.2.1
 
 Renewing an expired AWS login from the vault that found out.

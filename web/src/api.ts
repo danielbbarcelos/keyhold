@@ -899,6 +899,10 @@ export const api = {
       { from: 'csv', text },
     ),
 
+  /** Clear the clipboard only if it still holds the text whose SHA-256 is `fingerprint`. */
+  clearClipboard: (fingerprint: string) =>
+    call<{ result: 'cleared' | 'changed' | 'unknown' | 'unavailable' }>('POST', '/api/clipboard/clear', { fingerprint }, 5_000),
+
   agentStatus: () =>
     call<{
       listening: boolean
