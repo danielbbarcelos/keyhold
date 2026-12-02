@@ -4,8 +4,10 @@
 #   packaging/macos/make-app.sh <path-to-keyhold> <version> <out-dir>
 #
 # The app carries the program inside it: opening it starts Keyhold (or brings the running one
-# forward) and the browser opens on it. It also owns keyhold:// links. It is signed ad hoc only, so
-# the first opening needs "Abrir mesmo assim" in Ajustes do Sistema > Privacidade e Segurança.
+# forward) and the browser opens on it. It also owns keyhold:// links. It is signed ad hoc here; the
+# release workflow signs it again with the Developer ID and has it notarized, so Gatekeeper opens it
+# without asking. Built anywhere else, the first opening needs "Abrir mesmo assim" in Ajustes do
+# Sistema > Privacidade e Segurança.
 set -euo pipefail
 
 BIN="$1"

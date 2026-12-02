@@ -54,4 +54,13 @@ configurations `programs` and `installer` are the files in
 programs, builds the installer from them, signs the installer and checks all three signatures
 before publishing. Without the variable, or on a manual run, the workflow builds unsigned.
 
-The macOS app will be signed and notarized with a Developer ID; that is not set up yet.
+The macOS app is signed with the Developer ID of DBMV Tecnologia Ltda (team `M9Z5Y5V7L5`) and
+notarized by Apple, with the ticket stapled to it, so Gatekeeper opens it without a warning. The
+release workflow does it with the repository secrets `MACOS_CERTIFICATE_P12` and
+`MACOS_CERTIFICATE_PASSWORD` (the Developer ID Application certificate) and `NOTARY_KEY_P8`,
+`NOTARY_KEY_ID` and `NOTARY_ISSUER_ID` (an App Store Connect API key); without them it builds the
+app signed ad hoc. Check a download with:
+
+```bash
+spctl --assess --type execute --verbose Keyhold.app   # source=Notarized Developer ID
+```

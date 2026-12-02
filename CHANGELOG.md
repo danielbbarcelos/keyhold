@@ -11,6 +11,10 @@
   installs a test copy and runs `keyhold` through that alias. See
   `packaging/windows/msix/README.md`.
 
+- **The macOS app is signed and notarized.** With the Developer ID of DBMV Tecnologia, and Apple's
+  ticket stapled to it: it opens on the first try, without "Abrir mesmo assim" in Privacidade e
+  Segurança.
+
 ### Changed
 
 - **Installed from the Store, the agent's command names `keyhold`.** Ajustes → Agente showed the
