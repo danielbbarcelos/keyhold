@@ -576,6 +576,16 @@ pub fn open_browser(url: &str) {
         .spawn();
 }
 
+/// Something that stops Keyhold from opening, where it cannot be missed: on Windows the launcher
+/// has no console, so a dialog; elsewhere the notification [`announce`] sends.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn alert(text: &str) {
+    #[cfg(windows)]
+    let _ = windows_dialog(text, "OK");
+    #[cfg(not(windows))]
+    announce(text);
+}
+
 /// Say something where the desktop can show it.
 ///
 /// The browser tab is the thing people miss: a window that opens behind the one they are looking at

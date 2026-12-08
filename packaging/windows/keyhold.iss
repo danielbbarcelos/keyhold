@@ -1,7 +1,7 @@
 ; Keyhold installer for Windows (Inno Setup 6). Built by .github/workflows/release.yml:
 ;   ISCC.exe /DAppVersion=1.2.3 packaging\windows\keyhold.iss
 ; Installs for the current user only (no administrator), in %LOCALAPPDATA%\Programs\Keyhold.
-; The vault itself lives in %LOCALAPPDATA%\Keyhold and is never touched by installing,
+; The vault itself lives in %USERPROFILE%\.keyhold and is never touched by installing,
 ; upgrading or uninstalling.
 
 #ifndef AppVersion

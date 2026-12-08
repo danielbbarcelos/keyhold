@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Stop'
 $Source = $PSScriptRoot
 $BinDir = Join-Path $env:LOCALAPPDATA 'Programs\Keyhold'
 $Exe = Join-Path $BinDir 'keyhold.exe'
-$StateDir = Join-Path $env:LOCALAPPDATA 'Keyhold\state'
+$StateDir = Join-Path $env:USERPROFILE '.keyhold\state'
 
 function Info($text) { Write-Host "  * $text" -ForegroundColor Cyan }
 function Ok($text) { Write-Host "  * $text" -ForegroundColor Green }

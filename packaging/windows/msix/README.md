@@ -19,14 +19,14 @@ sees no SmartScreen warning. This folder is the Store package.
   package's own folder (`C:\Program Files\WindowsApps\<package_version>\`) changes with every update
   and cannot be run from outside, which is why `src/package.rs` makes the agent's
   `claude mcp add` command name the alias when Keyhold runs packaged.
-- **The real AppData.** `FileSystemWriteVirtualization` off, with the restricted capability
-  `unvirtualizedResources`: the vault stays in `%LOCALAPPDATA%\Keyhold`, the same place the
-  installer uses, so moving from one to the other finds the same vault, and uninstalling does not
-  take it away. Requires Windows 10 1903, which is the `MinVersion`.
+- **The vault is outside AppData**, in `%USERPROFILE%\.keyhold`, the same place the installer
+  uses: moving from one to the other finds the same vault, and uninstalling does not take it away.
+  Under AppData a package writes to a private copy unless it declares `unvirtualizedResources`,
+  which Microsoft denied twice (policy 10.6.3).
 - **Full trust** (`runFullTrust`): Keyhold is an ordinary desktop program that serves its interface
   on `127.0.0.1` and talks to the agent through a named pipe.
 
-The two restricted capabilities need a line each in the certification notes when submitting.
+The restricted capability needs a line in the certification notes when submitting.
 
 ## Building
 

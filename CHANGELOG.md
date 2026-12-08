@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.0 (unreleased)
+
+### Changed
+
+- **The vault's filter finds folders too.** Typing a folder's name shows the folder with everything
+  in it, subfolders and records. In the list view, the records under it. Accents are ignored.
+- **On Windows the vault moved to `%USERPROFILE%\.keyhold`.** The first time 1.4.0 opens, it moves
+  the folders from `%LOCALAPPDATA%\Keyhold`. Close the earlier version first; do not go back to it
+  afterwards, or it starts an empty vault in the old place. Linux and macOS do not change.
+- **The Microsoft Store package asks for one restricted capability less** (`unvirtualizedResources`,
+  which the Store denied).
+
 ## 1.3.1
 
 The Microsoft Store package, accepted by Partner Center.

@@ -12,7 +12,7 @@ information about how you use it.
 ## What stays on your computer
 
 - **The vault**: one file, encrypted with a key derived from your master password (Argon2id and
-  AES-256-GCM). On Windows it is `%LOCALAPPDATA%\Keyhold\data\vault.db`; on Linux and macOS,
+  AES-256-GCM). On Windows it is `%USERPROFILE%\.keyhold\data\vault.db`; on Linux and macOS,
   `~/.local/share/keyhold/vault.db`. Without the master password or the recovery key the file is
   unreadable, and neither of them is stored anywhere. (If you choose to open the vault without a
   password, the key is kept in a file next to the vault instead, and Keyhold warns you of what that

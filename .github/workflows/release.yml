@@ -265,6 +265,18 @@ jobs:
           if (-not (Test-Path $alias)) { throw 'no keyhold alias' }
           & $alias --version
           if ($LASTEXITCODE -ne 0) { throw 'keyhold did not run through its alias' }
+
+          # A vault where 1.3 kept it: the packaged program has to move it out of AppData for real.
+          $old = "$env:LOCALAPPDATA\Keyhold\data"
+          $new = "$env:USERPROFILE\.keyhold\data"
+          if (Test-Path "$new\vault.db") { throw 'there is already a vault in the new place' }
+          New-Item -ItemType Directory -Force -Path $old | Out-Null
+          New-Item -ItemType File -Force -Path "$old\vault.db" | Out-Null
+          Start-Process -FilePath $alias -ArgumentList '--no-browser'
+          foreach ($i in 1..60) { if (Test-Path "$new\vault.db") { break }; Start-Sleep -Milliseconds 500 }
+          Stop-Process -Name keyhold -Force -ErrorAction SilentlyContinue
+          if (-not (Test-Path "$new\vault.db")) { throw 'the package did not move the vault' }
+          if (Test-Path "$old\vault.db") { throw 'the old vault is still there' }
           Remove-AppxPackage -Package $package.PackageFullName
           Remove-Item test.pfx, test.cer
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

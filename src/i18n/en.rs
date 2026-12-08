@@ -292,5 +292,6 @@ const INSTANCE: &[(&str, &str)] = &[
 const AGENT: &[(&str, &str)] = &[
     ("usar {field} de “{record}” em um comando", "use {field} from “{record}” in a command"),
     ("ler {field} de “{record}”", "read {field} from “{record}”"),
+    ("Não foi possível mover o cofre de {old} para {new}: {error}\n\nFeche todo Keyhold que estiver aberto, inclusive uma versão anterior, e abra novamente. O cofre continua intacto.", "Could not move the vault from {old} to {new}: {error}\n\nClose every Keyhold that is open, an earlier version included, and open it again. The vault is untouched."),
     ("{who} (PID {pid}) pede para {what}.\n\nO pedido expira em {seconds} segundos. Abra o Keyhold para permitir ou negar.", "{who} (PID {pid}) asks to {what}.\n\nThe request expires in {seconds} seconds. Open Keyhold to allow or deny it."),
 ];

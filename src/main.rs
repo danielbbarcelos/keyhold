@@ -219,6 +219,22 @@ async fn serve(cli: Cli) -> Result<()> {
         }
     };
 
+    // Before the vault is opened, and only here: a vault not found would be created empty.
+    #[cfg(windows)]
+    if let Some((old, new)) = paths::appdata_move() {
+        if let Err(error) = paths::move_folders(&old, &new) {
+            let message = keyhold::tr!(
+                "Não foi possível mover o cofre de {old} para {new}: {error}\n\nFeche todo Keyhold que estiver aberto, \
+                 inclusive uma versão anterior, e abra novamente. O cofre continua intacto.",
+                old = old.display(),
+                new = new.display(),
+                error = error
+            );
+            instance::alert(&message);
+            anyhow::bail!(message);
+        }
+    }
+
     let store = Store::open(&paths::vault_file())?;
 
     // Read the lock policy before anything can change it: the vault starts locked, and the clock

@@ -54,7 +54,7 @@ launcher; on macOS it makes `~/Applications/Keyhold.app`, which Launchpad and Sp
 **Windows**: download `KeyholdSetup.exe` from the
 [latest release](https://github.com/danielbbarcelos/keyhold/releases/latest) and open it. It installs
 for your user only (no administrator), adds **Keyhold** to the Start menu, and can be removed from
-"Adicionar ou remover programas". Your vault lives in `%LOCALAPPDATA%\Keyhold` and is never touched
+"Adicionar ou remover programas". Your vault lives in `%USERPROFILE%\.keyhold` and is never touched
 by installing, upgrading or uninstalling. Windows warns the first time, because the installer is not
 signed yet: "Mais informações", then "Executar assim mesmo".
 
@@ -258,7 +258,7 @@ password, a strict Content-Security-Policy enforced by a test, and no web storag
 
 ## Where things are kept
 
-On Linux and macOS (on Windows, the same three folders are under `%LOCALAPPDATA%\Keyhold`, and the
+On Linux and macOS (on Windows, the same three folders are under `%USERPROFILE%\.keyhold`, and the
 agent talks through a named pipe instead of a socket):
 
 | Path | What |

@@ -142,19 +142,31 @@ export function TreeCard({
     return () => window.removeEventListener('keydown', clear)
   }, [picked.size])
 
-  const term = query.trim().toLowerCase()
+  const term = plain(query.trim())
   const narrowed = filter !== 'all' || term !== ''
+
+  // Folders whose name answers the search, and every folder under them: those show whole.
+  const named = useMemo(() => {
+    const found = new Set<string>()
+    const add = (folderId: string) => {
+      if (found.has(folderId)) return
+      found.add(folderId)
+      folders.filter((child) => child.parent_id === folderId).forEach((child) => add(child.id))
+    }
+    if (term) folders.filter((folder) => plain(folder.name).includes(term)).forEach((folder) => add(folder.id))
+    return found
+  }, [folders, term])
 
   const shown = useMemo(
     () =>
       records.filter((record) => {
         if (filter === 'favourites' && !record.favourite) return false
         if (filter === 'attention' && !attention.has(record.id)) return false
-        if (term && !`${record.title} ${record.subtitle} ${record.url}`.toLowerCase().includes(term)) return false
+        if (!term || (record.folder_id && named.has(record.folder_id))) return true
 
-        return true
+        return plain(`${record.title} ${record.subtitle} ${record.url}`).includes(term)
       }),
-    [records, filter, attention, term],
+    [records, filter, attention, term, named],
   )
 
   const counts = {
@@ -163,8 +175,12 @@ export function TreeCard({
     attention: records.filter((record) => attention.has(record.id)).length,
   }
 
-  /** While narrowing, only the folders that lead to something shown stay in the tree. */
+  /**
+   * While narrowing, only the folders that lead to something shown stay in the tree. A folder found
+   * by its name stays even when empty, unless Favoritos or Atenção are asking about records.
+   */
   const leadsSomewhere = (folderId: string): boolean =>
+    (filter === 'all' && named.has(folderId)) ||
     shown.some((record) => record.folder_id === folderId) ||
     folders.some((child) => child.parent_id === folderId && leadsSomewhere(child.id))
 
@@ -495,7 +511,7 @@ export function TreeCard({
           </>
         )}
 
-        {shown.length === 0 && (
+        {shown.length === 0 && !(mode === 'tree' && filter === 'all' && named.size > 0) && (
           <p className="px-3 py-6 text-center text-[13px] text-faint">
             {records.length === 0
               ? t('Este cofre está vazio. Crie o primeiro registro em “Novo registro”.')
@@ -535,6 +551,11 @@ export function TreeCard({
       )}
     </aside>
   )
+}
+
+/** What the search compares: no case and no accents, so "saude" finds "Saúde". */
+function plain(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
 function ModeButton({ on, label, onClick, children }: { on: boolean; label: string; onClick: () => void; children: React.ReactNode }) {
