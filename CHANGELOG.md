@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.4.0 (unreleased)
+## 1.4.0
+
+The vault's filter finds folders, and the Windows vault moves out of AppData for the Microsoft Store.
 
 ### Changed
 
