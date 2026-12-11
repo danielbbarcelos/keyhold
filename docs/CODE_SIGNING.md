@@ -36,7 +36,7 @@ Get-AuthenticodeSignature .\KeyholdSetup.exe   # once signing is in place: Statu
 Every release also carries a SHA-256 list and a build attestation:
 
 ```bash
-gh attestation verify KeyholdSetup.exe --repo danielbbarcelos/keyhold
+gh attestation verify KeyholdSetup.exe --repo dbmv-tech/keyhold
 ```
 
 ## How the workflow signs

@@ -52,4 +52,4 @@ Keyhold is a general-purpose tool and is not directed at children.
 ## Changes and contact
 
 Changes to this policy are made in this file, and its history is public in the repository. Questions:
-open an issue at https://github.com/danielbbarcelos/keyhold/issues.
+open an issue at https://github.com/dbmv-tech/keyhold/issues.

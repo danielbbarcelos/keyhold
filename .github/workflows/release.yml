@@ -298,7 +298,7 @@ jobs:
         # linux, macos and windows; the unsigned-* handed to SignPath and the store-msix are not downloads.
         with: { path: out, pattern: '[lmw]*', merge-multiple: true }
       # A signed statement that these exact files came out of this workflow at this commit:
-      #   gh attestation verify KeyholdSetup.exe --repo danielbbarcelos/keyhold
+      #   gh attestation verify KeyholdSetup.exe --repo dbmv-tech/keyhold
       - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with: { subject-path: 'out/*' }
       - name: Attach to the release, making it when there is none
