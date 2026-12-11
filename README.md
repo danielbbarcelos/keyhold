@@ -43,7 +43,7 @@ interface, which is then baked into the program.
 **Linux and macOS**
 
 ```bash
-git clone https://github.com/danielbbarcelos/keyhold
+git clone https://github.com/dbmv-tech/keyhold
 cd keyhold
 ./install.sh
 ```
@@ -52,7 +52,7 @@ That builds Keyhold and puts it in `~/.local/bin`. On Linux it adds **Keyhold** 
 launcher; on macOS it makes `~/Applications/Keyhold.app`, which Launchpad and Spotlight find.
 
 **Windows**: download `KeyholdSetup.exe` from the
-[latest release](https://github.com/danielbbarcelos/keyhold/releases/latest) and open it. It installs
+[latest release](https://github.com/dbmv-tech/keyhold/releases/latest) and open it. It installs
 for your user only (no administrator), adds **Keyhold** to the Start menu, and can be removed from
 "Adicionar ou remover programas". Your vault lives in `%USERPROFILE%\.keyhold` and is never touched
 by installing, upgrading or uninstalling. Windows warns the first time, because the installer is not
