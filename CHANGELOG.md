@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.1
+
+The project moves to the `dbmv-tech` organization. No change to the app itself.
+
+### Changed
+
+- **Links point to `github.com/dbmv-tech/keyhold`.** README, privacy policy, the Windows installer,
+  the recipient page, the release workflow and the code-signing notes now use the new address. The
+  old address redirects.
+
 ## 1.4.0
 
 The vault's filter finds folders, and the Windows vault moves out of AppData for the Microsoft Store.
